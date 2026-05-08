@@ -1,0 +1,150 @@
+{% extends 'taskmanager/base.html' %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}{% if user.role == 'Admin' %}All Tasks{% else %}My Tasks{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Search & Filter -->
+<div class="bg-white rounded-3 p-3 shadow-sm mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search tasks..." value="{{ q }}">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="Pending" {% if sel_status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if sel_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if sel_status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="priority" class="form-select">
+                <option value="">All Priority</option>
+                <option value="Low" {% if sel_priority == 'Low' %}selected{% endif %}>Low</option>
+                <option value="Medium" {% if sel_priority == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="High" {% if sel_priority == 'High' %}selected{% endif %}>High</option>
+                <option value="Urgent" {% if sel_priority == 'Urgent' %}selected{% endif %}>Urgent</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if sel_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Task Table -->
+<div class="bg-white rounded-3 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+        <span class="fw-semibold text-dark">{{ tasks.count }} task{{ tasks.count|pluralize }} found</span>
+        <a href="{% url 'add_task' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Task
+        </a>
+    </div>
+    {% if tasks %}
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    {% if user.role == 'Admin' %}<th>User</th>{% endif %}
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td class="text-muted small">{{ forloop.counter }}</td>
+                    {% if user.role == 'Admin' %}
+                    <td><span class="badge bg-light text-dark">{{ task.user.username }}</span></td>
+                    {% endif %}
+                    <td>
+                        <a href="{% url 'task_detail' task.pk %}" class="fw-semibold text-dark text-decoration-none">
+                            {{ task.title }}
+                        </a>
+                        {% if task.is_overdue %}
+                        <span class="badge badge-overdue ms-1 small">Overdue</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.category %}
+                        <span class="badge bg-light text-secondary">{{ task.category }}</span>
+                        {% else %}<span class="text-muted">—</span>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill
+                            {% if task.priority == 'Urgent' %}badge-urgent
+                            {% elif task.priority == 'High' %}badge-high
+                            {% elif task.priority == 'Medium' %}badge-medium
+                            {% else %}badge-low{% endif %}">
+                            {{ task.priority }}
+                        </span>
+                    </td>
+                    <td class="small text-muted">{{ task.due_date }}</td>
+                    <td>
+                        <span class="badge rounded-pill
+                            {% if task.status == 'Completed' %}badge-completed
+                            {% elif task.status == 'In Progress' %}badge-inprogress
+                            {% else %}badge-pending{% endif %}">
+                            {{ task.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.role != 'Admin' %}
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'task_detail' task.pk %}" class="btn btn-sm btn-outline-secondary" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'update_task' task.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{% url 'toggle_complete' task.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Toggle Complete">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'delete_task' task.pk %}" class="d-inline"
+                                  onsubmit="return confirm('Delete this task?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <a href="{% url 'task_detail' task.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-inbox fs-1 d-block mb-3" style="color:#cbd5e1;"></i>
+        <p class="mb-2">No tasks found.</p>
+        <a href="{% url 'add_task' %}" class="btn btn-primary btn-sm">Create your first task</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

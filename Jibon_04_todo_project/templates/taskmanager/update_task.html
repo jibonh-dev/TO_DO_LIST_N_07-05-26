@@ -1,0 +1,22 @@
+{% extends 'taskmanager/base.html' %}
+{% block title %}Update Task{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px; margin:0 auto;">
+    <h2>Update Task</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+        {% if task.task_image %}
+        <p style="font-size:0.85rem; color:#666;">Current image: <a href="{{ task.task_image.url }}" target="_blank">View</a></p>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Update Task</button>
+        <a href="{% url 'task_list' %}" class="btn" style="background:#ccc; margin-left:8px;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

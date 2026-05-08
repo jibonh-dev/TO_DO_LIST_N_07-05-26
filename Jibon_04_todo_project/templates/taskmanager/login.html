@@ -1,0 +1,42 @@
+{% extends 'taskmanager/base.html' %}
+{% block title %}Login{% endblock %}
+{% block auth_content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <div class="auth-logo">⚡</div>
+            <h4 class="auth-title">Welcome Back</h4>
+            <p class="auth-subtitle">Sign in to your TaskFlow Pro account</p>
+        </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-at text-muted"></i></span>
+                    <input type="text" name="username" class="form-control border-start-0"
+                           placeholder="Enter your username"
+                           value="{{ form.username.value|default:'' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                    <input type="password" name="password" class="form-control border-start-0"
+                           placeholder="Enter your password">
+                </div>
+            </div>
+            {% if form.errors %}
+            <div class="alert alert-danger py-2 small">Invalid username or password.</div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </button>
+        </form>
+        <p class="text-center mt-3 mb-0 small text-muted">
+            Don't have an account? <a href="{% url 'register' %}" class="text-primary fw-semibold">Register</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
